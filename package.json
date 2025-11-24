@@ -1,0 +1,21 @@
+{
+  "name": "spend-it-all",
+  "version": "1.0.0",
+  "description": "花掉马斯克/盖茨的钱，简洁的 spend 模拟页",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "spend",
+    "game",
+    "bill-gates"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

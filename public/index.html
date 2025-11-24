@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>花掉马斯克的钱 · Spend It All</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #6b7280;
+      --accent: #0b8bff;
+      --border: #e5e7eb;
+      font-family: 'DM Sans', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    .container { width: min(1100px, calc(100% - 32px)); margin: 0 auto; }
+    header {
+      background: radial-gradient(120% 120% at 10% 10%, #ecf5ff, #f9fbff 40%, #eef5ff 75%);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 12px 40px #cbd5e15c;
+    }
+    .hero {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      padding: 32px 0 24px;
+    }
+    .portrait {
+      width: 110px;
+      height: 110px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 16px 50px #9eb6e855, 0 0 0 12px #dbeafe;
+      background: #dbeafe;
+      display: grid;
+      place-items: center;
+      font-size: 48px;
+    }
+    .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lead { font-size: 14px; color: var(--muted); letter-spacing: 0.2px; margin: 0 0 6px; }
+    .balance-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .balance-wrap { position: relative; display: inline-block; }
+    .balance { margin: 0; font-size: clamp(36px, 7vw, 60px); line-height: 1.05; color: var(--ink); transition: color .12s ease; }
+    .tick {
+      position: absolute;
+      top: -10px;
+      right: -16px;
+      background: #0b8bff;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .tick.show { opacity: 1; transform: translateY(0); }
+    .passive-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .progress {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+      position: relative;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #5e5ce6);
+      box-shadow: 0 6px 20px #6bb5ff80;
+      transition: width 0.2s ease;
+    }
+    main { padding: 24px 0 60px; }
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid #bfdbfe;
+    }
+    .control {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 12px 30px #6bb5ff70;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: saturate(1.04); }
+    button:active { transform: translateY(0); box-shadow: 0 8px 18px #6bb5ff60; }
+    button.secondary {
+      background: #0f172a;
+      color: #fff;
+      box-shadow: 0 12px 30px #0f172a33;
+    }
+    button.ghost {
+      background: #f8fafc;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.3);
+    }
+    .catalog { display: grid; gap: 12px; }
+    .item {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 26px #d5deec60;
+    }
+    .item .meta { display: flex; align-items: center; gap: 12px; }
+    .thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      border: 1px solid var(--border);
+    }
+    .info h3 { margin: 0; font-size: 18px; }
+    .info p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .price { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .qty { color: var(--muted); font-size: 13px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .actions small { color: var(--muted); }
+    .afford-hint { color: #ef4444; font-weight: 700; font-size: 13px; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 0; }
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .tab {
+      padding: 10px 16px;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      box-shadow: none;
+      border: none;
+      transition: background .12s ease, color .12s ease;
+    }
+    .tab + .tab { border-left: 1px solid var(--border); }
+    .tab.active {
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    /* 连连花区域 */
+    .board {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 12px 28px #d5deec66;
+      position: relative;
+    }
+    .board h2 { margin: 0 0 6px; font-size: 16px; }
+    .board .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cell {
+      padding: 12px 8px;
+      border-radius: 14px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      transition: transform .08s ease, box-shadow .1s ease, border-color .1s ease;
+      min-height: 70px;
+      display: grid;
+      place-items: center;
+    }
+    .cell:hover { transform: translateY(-2px); box-shadow: 0 10px 20px #d5deec66; border-color: #d1d5db; }
+    .cell .name { font-size: 13px; color: var(--ink); font-weight: 700; }
+    .cell .price { font-size: 12px; color: var(--muted); }
+    .cell.selected { border-color: var(--accent); box-shadow: 0 0 0 3px #0b8bff2e, 0 10px 20px #d5deec66; }
+    .feed {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .feed li {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .feed .amt { font-weight: 800; color: var(--accent); }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a33;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      padding: 12px;
+    }
+    .overlay .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: min(620px, 100%);
+      text-align: center;
+      box-shadow: 0 20px 60px #cbd5e166;
+    }
+    .modal h3 { margin: 0 0 8px; }
+    .modal p { margin: 0 0 12px; color: var(--muted); }
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .reward-card {
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      background: linear-gradient(145deg, #f8fafc, #eef2ff);
+      box-shadow: 0 8px 20px #d5deec66;
+      cursor: pointer;
+      transition: transform .08s ease, box-shadow .12s ease, border-color .12s ease;
+      min-height: 130px;
+    }
+    .reward-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px #cbd5e166; }
+    .reward-card .tier {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .reward-card h4 { margin: 0; font-size: 15px; }
+    .reward-card p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .reward-card .price { margin-top: 6px; font-weight: 800; color: var(--ink); }
+    .reward-card.picked { border-color: var(--accent); box-shadow: 0 0 0 3px #0b8bff22, 0 12px 26px #cbd5e166; }
+    .reward-card.hidden-face {
+      background: linear-gradient(145deg, #0f172a, #1f2937);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    .reward-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 900px) {
+      .item { grid-template-columns: 1fr; align-items: flex-start; }
+      .actions { justify-content: flex-start; }
+      .hero { grid-template-columns: 1fr; justify-items: start; }
+      .portrait { width: 90px; height: 90px; }
+      /* 保持 6 列，靠缩放适配移动端 */
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero">
+        <div class="portrait" id="portrait" data-type="img">
+          <img src="https://neal.fun/spend/billgates.jpg" alt="关卡头像" id="portraitImg">
+        </div>
+        <div>
+          <p class="lead" id="levelTag">第 1 关 · 零花</p>
+          <div class="balance-row">
+            <div class="balance-wrap">
+              <h1 class="balance" id="balance">¥ 100</h1>
+              <div class="tick" id="tick">+$0</div>
+            </div>
+            <button class="passive-info" id="passiveInfo">被动 +0/2s</button>
+          </div>
+          <div class="progress" aria-label="花费进度">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab" data-tab="shop">购物清单</button>
+      <button class="tab active" data-tab="match">连连花（闯关）</button>
+    </div>
+
+    <section class="tab-panel" id="tab-shop">
+      <div class="control">
+        <span class="pill" id="shopIncomePill">被动 +0/2s</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="ghost" id="reset">重置（当前关卡）</button>
+          <button class="secondary" id="maxSpend">梭哈</button>
+        </div>
+      </div>
+      <div id="catalog" class="catalog"></div>
+      <div class="empty" id="emptyHint" style="display:none;">余额清零。重置再来一次。</div>
+    </section>
+
+    <section class="tab-panel active" id="tab-match">
+      <div class="board">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <h2 id="mLevelName">第 1 关 · 零花</h2>
+            <span class="pill" id="mSpent">已花 ¥0</span>
+            <span class="pill" id="mIncome">被动 +0/2s</span>
+            <span class="pill" id="mCombo">准备开花</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="ghost" id="mDeckBtn">卡组</button>
+            <button class="secondary" id="mReset">重开本关</button>
+            <button class="ghost" id="mRestart">重置闯关</button>
+          </div>
+        </div>
+        <p class="hint">点同色块组成连线扣钱，4 连暴击，清零即通关。</p>
+        <div class="grid" id="mGrid"></div>
+        <div id="mDeckList" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+
+      <div class="board" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h2>流水</h2>
+          <span class="pill">最新 12 条</span>
+        </div>
+        <ul class="feed" id="mFeed"></ul>
+      </div>
+    </section>
+
+    <div class="overlay" id="mOverlay">
+      <div class="modal">
+        <h3 id="drawTitle">通关！抽盲盒</h3>
+        <p id="drawHint">点开 3 张盲盒，随后翻开全部</p>
+        <div class="reward-grid" id="rewardGrid"></div>
+        <div class="reward-actions">
+          <span class="pill" id="pickedCount">已选 0 / 3</span>
+          <button id="takeCards" disabled>带走这些</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 工具函数
+    function animateNumber(el, from, to, formatter, duration = 260) {
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        const value = from + (to - from) * eased;
+        el.textContent = formatter(value);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function parseNumber(text) {
+      const num = Number(String(text || '').replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(num) ? num : 0;
+    }
+    function passivePer2s(base) {
+      if (base < 500) return 0;
+      return Number((base * 0.0002).toFixed(2));
+    }
+    const fmtUsd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const fmtUsdFine = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+    const fmtShortUsd = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+    const fmtYuan = (v) => '¥ ' + new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 }).format(v);
+
+    // 关卡定义
+    const matchLevels = [
+      {
+        name: '零花 · 100',
+        base: 100,
+        rate: 0.1,
+        avatar: '🧸',
+        items: [
+          { name: '糖果', value: 5, color: '#f97316' },
+          { name: '文具', value: 8, color: '#22c55e' },
+          { name: '冰淇淋', value: 12, color: '#38bdf8' },
+          { name: '漫画', value: 18, color: '#c084fc' },
+          { name: '课外书', value: 25, color: '#eab308' },
+          { name: '游戏币', value: 30, color: '#ec4899' }
+        ]
+      },
+      {
+        name: '课余 · 1万',
+        base: 10_000,
+        rate: 0.08,
+        avatar: '🍵',
+        items: [
+          { name: '奶茶十杯', value: 60, color: '#f97316' },
+          { name: '游戏点卡', value: 120, color: '#38bdf8' },
+          { name: '耳机入门', value: 480, color: '#22c55e' },
+          { name: '郊游', value: 1200, color: '#c084fc' },
+          { name: '课外班', value: 1800, color: '#eab308' },
+          { name: '短途车票', value: 300, color: '#ec4899' }
+        ]
+      },
+      {
+        name: '月光 · 50万',
+        base: 500_000,
+        rate: 0.06,
+        avatar: '💳',
+        items: [
+          { name: '旗舰手机', value: 6999, color: '#38bdf8' },
+          { name: '健身年卡', value: 3999, color: '#22c55e' },
+          { name: '周末飞', value: 12000, color: '#eab308' },
+          { name: '摄影机', value: 24000, color: '#c084fc' },
+          { name: '巡演票', value: 16000, color: '#ec4899' },
+          { name: '家装升级', value: 8000, color: '#f97316' }
+        ]
+      },
+      {
+        name: '小目标 · 1亿',
+        base: 100_000_000,
+        rate: 0.05,
+        avatar: '🎯',
+        items: [
+          { name: '豪车首付', value: 1_200_000, color: '#22c55e' },
+          { name: '豪华婚礼', value: 1_500_000, color: '#ec4899' },
+          { name: '赛道日', value: 320_000, color: '#38bdf8' },
+          { name: '艺术品', value: 2_600_000, color: '#c084fc' },
+          { name: '定制旅行', value: 800_000, color: '#eab308' },
+          { name: '顶级音响', value: 500_000, color: '#f97316' }
+        ]
+      },
+      {
+        name: '马斯克 · 1.7万亿',
+        base: 1_700_000_000_000,
+        rate: 0.04,
+        avatar: '🚀',
+        items: [
+          { name: '火箭试射', value: 800_000_000, color: '#f97316' },
+          { name: '星链卫星', value: 1_200_000_000, color: '#38bdf8' },
+          { name: '火星舱', value: 1_600_000_000, color: '#22c55e' },
+          { name: '超级工厂', value: 900_000_000, color: '#c084fc' },
+          { name: '隧道开挖', value: 700_000_000, color: '#ec4899' },
+          { name: '社媒再买一次', value: 3_000_000_000, color: '#eab308' }
+        ]
+      }
+    ];
+
+    // 全局状态（共享余额/进度）
+    const shopItems = [
+      { id: 'coffee', name: '精品咖啡', price: 5, emoji: '☕️', desc: '醒神一杯' },
+      { id: 'book', name: '畅销书', price: 25, emoji: '📕', desc: '厚积薄发' },
+      { id: 'burger', name: '双层堡套餐', price: 50, emoji: '🍔', desc: '速战速决' },
+      { id: 'headphones', name: '降噪耳机', price: 350, emoji: '🎧', desc: '路上也安静' },
+      { id: 'laptop', name: '旗舰笔记本', price: 1200, emoji: '💻', desc: '写代码不犹豫' },
+      { id: 'phone', name: '顶配手机', price: 1400, emoji: '📱', desc: '拍拍照片' },
+      { id: 'bike', name: '公路自行车', price: 3200, emoji: '🚴', desc: '郊外拉练' },
+      { id: 'car', name: '特斯拉 Model S', price: 94_990, emoji: '🚗', desc: '静默加速' },
+      { id: 'house', name: '城市公寓', price: 550_000, emoji: '🏙️', desc: '落脚之处' },
+      { id: 'superyacht', name: '豪华游艇', price: 40_000_000, emoji: '🛥️', desc: '海上吹风' },
+      { id: 'jet', name: '私人飞机', price: 75_000_000, emoji: '✈️', desc: '说走就走' },
+      { id: 'island', name: '私人小岛', price: 120_000_000, emoji: '🏝️', desc: '把海岸线打包' },
+      { id: 'spaceship', name: '一枚火箭', price: 250_000_000, emoji: '🚀', desc: '送卫星上天' },
+      { id: 'team', name: '1000人研发团队年薪', price: 120_000_000, emoji: '🧑‍💻', desc: '造一个未来' },
+      { id: 'platform', name: '收购独角兽', price: 1_000_000_000, emoji: '🦄', desc: '直接买下成长' }
+    ];
+
+    const globalState = {
+      levelIndex: 0,
+      balance: matchLevels[0].base,
+      spent: 0,
+      deck: [],
+      grid: [],
+      feed: [],
+      rewardChoices: [],
+      rewardPicked: new Set(),
+      overlayLocked: false
+    };
+
+    // DOM
+    const shopDom = {
+      catalog: document.getElementById('catalog'),
+      balance: document.getElementById('balance'),
+      progressBar: document.getElementById('progressBar'),
+      emptyHint: document.getElementById('emptyHint'),
+      reset: document.getElementById('reset'),
+      maxSpend: document.getElementById('maxSpend'),
+      tick: document.getElementById('tick'),
+      shopIncomePill: document.getElementById('shopIncomePill'),
+      portrait: document.getElementById('portrait'),
+      portraitImg: document.getElementById('portraitImg'),
+      levelTag: document.getElementById('levelTag'),
+      passiveInfo: document.getElementById('passiveInfo')
+    };
+
+    const mDom = {
+      levelName: document.getElementById('mLevelName'),
+      spent: document.getElementById('mSpent'),
+      income: document.getElementById('mIncome'),
+      grid: document.getElementById('mGrid'),
+      feed: document.getElementById('mFeed'),
+      combo: document.getElementById('mCombo'),
+      deckBtn: document.getElementById('mDeckBtn'),
+      reset: document.getElementById('mReset'),
+      restart: document.getElementById('mRestart'),
+      overlay: document.getElementById('mOverlay'),
+      rewardGrid: document.getElementById('rewardGrid'),
+      drawTitle: document.getElementById('drawTitle'),
+      drawHint: document.getElementById('drawHint'),
+      pickedCount: document.getElementById('pickedCount'),
+      takeCards: document.getElementById('takeCards')
+    };
+
+    // 杂项
+    const rarityTiers = [
+      { tier: 'E', weight: 28, color: '#94a3b8', range: [200, 800] },
+      { tier: 'D', weight: 22, color: '#38bdf8', range: [800, 4_000] },
+      { tier: 'C', weight: 16, color: '#34d399', range: [5_000, 20_000] },
+      { tier: 'B', weight: 12, color: '#f59e0b', range: [25_000, 80_000] },
+      { tier: 'A', weight: 8, color: '#c084fc', range: [120_000, 600_000] },
+      { tier: 'S', weight: 6, color: '#f97316', range: [800_000, 2_500_000] },
+      { tier: 'SS', weight: 4, color: '#0ea5e9', range: [6_000_000, 18_000_000] },
+      { tier: 'SSR', weight: 2, color: '#ef4444', range: [25_000_000, 120_000_000] }
+    ];
+    const rewardNames = ['星际燃料', 'AI 服务器', '私董会位', '珍藏艺术', '量子电脑', '超跑加购', '太空睡仓', '火星票', '轨道基站', '深海实验室'];
+    let activeTab = 'match';
+    let lastTopValue = globalState.balance;
+    let shopPassiveRate = passivePer2s(globalState.balance);
+
+    // 工具：关卡 & 共享状态
+    function currentLevel() {
+      return matchLevels[globalState.levelIndex];
+    }
+    function currentDeck() {
+      const base = currentLevel().items || [];
+      const merged = [...base, ...globalState.deck];
+      return merged.length ? merged : base;
+    }
+  function spend(amount) {
+    // 允许超支，直接扣减；后续用 checkWin 判定
+    globalState.balance -= amount;
+    globalState.spent += amount;
+    return true;
+  }
+  function checkWin() {
+    if (globalState.balance <= 0 && !globalState.overlayLocked) {
+      globalState.overlayLocked = true;
+      openDrawOverlay();
+    }
+  }
+
+  // 统一同步：进度、顶部、被动等
+  function syncAll(animated = true) {
+    mRenderStats(animated);
+    renderShopStats(animated);
+    updateTopSummary(animated);
+    checkWin();
+  }
+    function setBalance(newBalance) {
+      globalState.balance = newBalance;
+    }
+    function resetLevel() {
+      const level = currentLevel();
+      globalState.balance = level.base;
+      globalState.spent = 0;
+      globalState.feed = [];
+      globalState.grid = [];
+    }
+    function resetGame() {
+      globalState.levelIndex = 0;
+      globalState.deck = [];
+      resetLevel();
+      renderDeckList();
+      mRenderGrid();
+      mRenderStats();
+      updateTopSummary();
+    }
+
+    // 顶部展示
+    function updateLevelVisuals() {
+      const level = currentLevel();
+      shopDom.levelTag.textContent = `第 ${globalState.levelIndex + 1} 关 · ${level.name}`;
+      const avatar = level.avatar;
+      if (avatar && avatar.startsWith && avatar.startsWith('http')) {
+        shopDom.portraitImg.style.display = 'block';
+        shopDom.portraitImg.src = avatar;
+        shopDom.portrait.dataset.type = 'img';
+        shopDom.portrait.textContent = '';
+      } else if (avatar) {
+        shopDom.portraitImg.style.display = 'none';
+        shopDom.portrait.dataset.type = 'emoji';
+        shopDom.portrait.textContent = avatar;
+      } else {
+        shopDom.portraitImg.style.display = 'none';
+        shopDom.portrait.textContent = '💰';
+      }
+    }
+
+    function updateTopSummary(animated = true) {
+      const level = currentLevel();
+      const pct = Math.min(100, (globalState.spent / level.base) * 100);
+      shopDom.progressBar.style.width = pct.toFixed(2) + '%';
+      const from = animated ? lastTopValue : globalState.balance;
+      animateNumber(shopDom.balance, from, globalState.balance, (v) => fmtYuan(v));
+      lastTopValue = globalState.balance;
+      const per2s = passivePer2s(level.base);
+      shopDom.passiveInfo.textContent = `被动 +${fmtYuan(per2s)}/2s`;
+      shopPassiveRate = per2s;
+      updateLevelVisuals();
+    }
+
+    shopDom.passiveInfo.addEventListener('click', () => {
+      const level = currentLevel();
+      const per2s = passivePer2s(level.base);
+      alert(`当前关卡资产 ${fmtYuan(level.base)}，被动收入每2秒 +${fmtYuan(per2s)}（公式：base × 0.0002，<500 为 0）`);
+    });
+
+    // 购物清单（共用余额）
+    function renderShopItems() {
+      shopDom.catalog.innerHTML = '';
+      shopItems.forEach((item) => {
+        const canAffordOne = globalState.balance >= item.price;
+        const canAffordTen = globalState.balance >= item.price * 10;
+        shopDom.catalog.insertAdjacentHTML('beforeend', `
+          <div class="item">
+            <div class="meta">
+              <div class="thumb">${item.emoji}</div>
+              <div class="info">
+                <h3>${item.name}</h3>
+                <p>${item.desc}</p>
+              </div>
+            </div>
+            <div>
+              <div class="price">${fmtYuan(item.price)}</div>
+            </div>
+            <div class="actions" data-id="${item.id}" data-price="${item.price}">
+              <small>${fmtYuan(item.price)}</small>
+              <button data-count="1" ${canAffordOne ? '' : 'disabled'}>买 1</button>
+              <button data-count="10" class="ghost" ${canAffordTen ? '' : 'disabled'}>买 10</button>
+              <input type="number" min="1" placeholder="次数" style="width:90px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;" data-custom="1" />
+              <button class="ghost" data-count="custom">自定义次数</button>
+            </div>
+          </div>
+        `);
+      });
+    }
+
+    function renderShopStats(animated = true) {
+      const level = currentLevel();
+      const pct = Math.min(100, (globalState.spent / level.base) * 100);
+      shopDom.progressBar.style.width = pct.toFixed(2) + '%';
+      shopDom.shopIncomePill.textContent = `被动 +${fmtYuan(shopPassiveRate)}/2s`;
+      if (activeTab === 'shop') {
+        const from = animated ? lastTopValue : globalState.balance;
+        animateNumber(shopDom.balance, from, globalState.balance, (v) => fmtYuan(v));
+        lastTopValue = globalState.balance;
+      }
+      shopDom.emptyHint.style.display = globalState.balance <= 0 ? 'block' : 'none';
+    }
+
+    shopDom.catalog.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const actions = target.closest('.actions');
+      if (!actions) return;
+      const id = actions.dataset.id;
+      const price = Number(actions.dataset.price || 0);
+      if (!id || !price) return;
+      if (target.dataset.count === 'custom') {
+        const input = actions.querySelector('input[data-custom]');
+        const times = Number(input?.value || 0);
+        if (times <= 0) return;
+        const cost = price * times;
+        if (!spend(cost)) return;
+        input.value = '';
+        renderShopItems();
+        syncAll(false);
+        return;
+      }
+      const count = Number(target.dataset.count);
+      if (!count) return;
+      const cost = price * count;
+      spend(cost);
+      renderShopItems();
+      syncAll(false);
+    });
+
+    shopDom.reset.addEventListener('click', () => {
+      resetLevel();
+      renderShopItems();
+      syncAll(false);
+      mInitGrid();
+      mRenderFeed();
+    });
+
+    shopDom.maxSpend.addEventListener('click', () => {
+      const sorted = [...shopItems].sort((a, b) => b.price - a.price);
+      sorted.forEach((item) => {
+        if (globalState.balance <= 0) return;
+        const maxCount = Math.floor(globalState.balance / item.price);
+        if (maxCount > 0) spend(item.price * maxCount);
+      });
+      renderShopItems();
+      syncAll(false);
+      mInitGrid();
+    });
+
+    // 连连花逻辑（共用余额）
+    function renderDeckList() {
+      const deck = currentDeck();
+      const holder = document.getElementById('mDeckList');
+      holder.innerHTML = deck.map((item) => `
+        <span class="pill" style="background:${item.color || '#e5e7eb'}22;border-color:${item.color || '#e5e7eb'}55;color:${item.color || '#0f172a'};">
+          ${item.name} · ${fmtYuan(item.value)}
+        </span>
+      `).join('');
+    }
+
+    function mInitGrid() {
+      const deck = currentDeck();
+      if (!deck.length) {
+        mDom.grid.innerHTML = '<p class="empty">卡组为空，请重置或抽卡</p>';
+        return;
+      }
+      globalState.grid = Array.from({ length: 36 }, () => deck[Math.floor(Math.random() * deck.length)]);
+      mRenderGrid();
+    }
+
+    function mRenderGrid() {
+      if (!globalState.grid.length) {
+        const deck = currentDeck();
+        if (!deck.length) {
+          mDom.grid.innerHTML = '<p class="empty">卡组为空，请重置或抽卡</p>';
+          return;
+        }
+        globalState.grid = Array.from({ length: 36 }, () => deck[Math.floor(Math.random() * deck.length)]);
+      }
+      mDom.grid.innerHTML = globalState.grid.map((item, idx) => {
+        const bg = item.color || '#f8fafc';
+        return `
+          <div class="cell" data-idx="${idx}" style="background:linear-gradient(135deg, ${bg}cc, #f8fafc);">
+            <div class="name">${item.name}</div>
+            <div class="price">${fmtYuan(item.value)}</div>
+          </div>
+        `;
+      }).join('');
+      mDom.grid.querySelectorAll('.cell').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const idx = Number(cell.dataset.idx);
+          mHandleSpend(idx);
+        });
+      });
+    }
+
+    function neighbors(idx) {
+      const x = idx % 6;
+      const y = Math.floor(idx / 6);
+      const res = [];
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      dirs.forEach(([dx, dy]) => {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx >= 0 && nx < 6 && ny >= 0 && ny < 6) res.push(ny * 6 + nx);
+      });
+      return res;
+    }
+
+    function cluster(idx) {
+      const target = globalState.grid[idx];
+      if (!target) return [];
+      const visited = new Set();
+      const stack = [idx];
+      while (stack.length) {
+        const cur = stack.pop();
+        if (visited.has(cur)) continue;
+        visited.add(cur);
+        neighbors(cur).forEach((n) => {
+          if (!visited.has(n) && globalState.grid[n] && globalState.grid[n].name === target.name) stack.push(n);
+        });
+      }
+      return Array.from(visited);
+    }
+
+    function collapseGrid() {
+      const deck = currentDeck();
+      for (let col = 0; col < 6; col++) {
+        const column = [];
+        for (let row = 0; row < 6; row++) {
+          const idx = row * 6 + col;
+          if (globalState.grid[idx]) column.push(globalState.grid[idx]);
+        }
+        while (column.length < 6) column.unshift(deck[Math.floor(Math.random() * deck.length)]);
+        for (let row = 0; row < 6; row++) {
+          globalState.grid[row * 6 + col] = column[row];
+        }
+      }
+    }
+
+    function mPushFeed(text, cost, count) {
+      const entry = { text, cost, count, ts: new Date().toLocaleTimeString('zh-CN', { hour12: false }) };
+      globalState.feed.unshift(entry);
+      if (globalState.feed.length > 12) globalState.feed.pop();
+      mRenderFeed();
+    }
+
+    function mRenderFeed() {
+      if (!globalState.feed.length) {
+        mDom.feed.innerHTML = '<li><span>还没开始消费</span><span class="amt">-</span></li>';
+        return;
+      }
+      mDom.feed.innerHTML = globalState.feed.map((f) => `
+        <li>
+          <div>${f.ts} · ${f.text} ×${f.count}</div>
+          <div class="amt">- ${fmtYuan(f.cost)}</div>
+        </li>
+      `).join('');
+    }
+
+    function mRenderStats(animated = true) {
+      const level = currentLevel();
+      const left = Math.max(0, globalState.balance);
+      const pct = Math.min(100, (globalState.spent / level.base) * 100);
+      mDom.levelName.textContent = `第 ${globalState.levelIndex + 1} 关 · ${level.name}`;
+      mDom.spent.textContent = '已花 ' + fmtYuan(globalState.spent);
+      const per2s = passivePer2s(level.base);
+      mDom.income.textContent = `被动 +${fmtYuan(per2s)}/2s`;
+      shopDom.progressBar.style.width = pct.toFixed(2) + '%';
+      const from = animated ? lastTopValue : left;
+      animateNumber(shopDom.balance, from, left, (v) => fmtYuan(v));
+      lastTopValue = left;
+      shopDom.passiveInfo.textContent = `被动 +${fmtYuan(per2s)}/2s`;
+      shopPassiveRate = per2s;
+      updateLevelVisuals();
+    }
+
+    function mHandleSpend(idx) {
+      const clusterIdx = cluster(idx);
+      if (!clusterIdx.length) return;
+      const item = globalState.grid[clusterIdx[0]];
+      const count = clusterIdx.length;
+      let cost = item.value * count;
+      if (count >= 4) cost *= 1.5;
+      if (!spend(cost)) return;
+      globalState.grid = globalState.grid.map((v, i) => (clusterIdx.includes(i) ? null : v));
+      collapseGrid();
+      mRenderGrid();
+      mPushFeed(item.name, cost, count);
+      if (mDom.combo) {
+        mDom.combo.textContent = `${item.name} ×${count}${count >= 4 ? ' · 暴击' : ''}`;
+      }
+      renderShopItems(); // 更新按钮可用态
+      syncAll(false);
+    }
+
+    mDom.reset.addEventListener('click', () => {
+      resetLevel();
+      mRenderGrid();
+      mRenderFeed();
+      renderShopItems();
+      syncAll(false);
+      renderDeckList();
+      globalState.overlayLocked = false;
+      mDom.combo.textContent = '准备开花';
+      mDom.overlay.style.display = 'none';
+    });
+
+    mDom.restart.addEventListener('click', () => {
+      resetGame();
+      renderShopItems();
+      syncAll(false);
+      renderDeckList();
+      mRenderFeed();
+      globalState.overlayLocked = false;
+      mDom.combo.textContent = '准备开花';
+      mDom.overlay.style.display = 'none';
+    });
+
+    mDom.deckBtn.addEventListener('click', () => {
+      const deckBox = document.getElementById('mDeckList');
+      const isShown = deckBox.style.display === 'flex';
+      deckBox.style.display = isShown ? 'none' : 'flex';
+    });
+
+    function weightedPick(pool) {
+      const total = pool.reduce((sum, p) => sum + p.weight, 0);
+      const r = Math.random() * total;
+      let acc = 0;
+      for (const p of pool) {
+        acc += p.weight;
+        if (r <= acc) return p;
+      }
+      return pool[pool.length - 1];
+    }
+
+    function createRewardCard() {
+      const tierDef = weightedPick(rarityTiers);
+      const [min, max] = tierDef.range;
+      const value = Math.round(min + Math.random() * (max - min));
+      const name = rewardNames[Math.floor(Math.random() * rewardNames.length)];
+      return {
+        id: `${tierDef.tier}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        name,
+        value,
+        color: tierDef.color,
+        tier: tierDef.tier,
+        revealed: false
+      };
+    }
+
+    function renderRewards(revealAll = false) {
+      document.getElementById('rewardGrid').innerHTML = globalState.rewardChoices.map((card, idx) => {
+        const revealed = revealAll || card.revealed;
+        const picked = globalState.rewardPicked.has(idx);
+        const faceClass = revealed ? '' : 'hidden-face';
+        const pickedClass = picked ? 'picked' : '';
+        const face = revealed
+          ? `<span class="tier" style="background:${card.color};">${card.tier}</span>
+             <h4>${card.name}</h4>
+             <p>加入下一关</p>
+             <div class="price">${fmtYuan(card.value)}</div>`
+          : `<div>盲盒</div><div style="font-size:12px;color:#cbd5e1;">点击翻开</div>`;
+        return `
+          <div class="reward-card ${faceClass} ${pickedClass}" data-idx="${idx}" style="${revealed ? `border-color:${card.color}55;background:linear-gradient(145deg, ${card.color}22, #f8fafc);` : ''}">
+            ${face}
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('.reward-card').forEach((cardEl) => {
+        cardEl.addEventListener('click', () => {
+          const idx = Number(cardEl.dataset.idx);
+          const card = globalState.rewardChoices[idx];
+          if (!card.revealed && globalState.rewardPicked.size >= 3) return;
+          if (!card.revealed) {
+            card.revealed = true;
+            globalState.rewardPicked.add(idx);
+          }
+          const filled = globalState.rewardPicked.size >= 3;
+          renderRewards(filled);
+          mDom.pickedCount.textContent = `已选 ${globalState.rewardPicked.size} / 3`;
+          mDom.takeCards.disabled = !filled;
+        });
+      });
+      mDom.pickedCount.textContent = `已选 ${globalState.rewardPicked.size} / 3`;
+      mDom.takeCards.disabled = globalState.rewardPicked.size !== 3;
+    }
+
+    function openDrawOverlay() {
+      globalState.rewardChoices = Array.from({ length: 10 }, createRewardCard);
+      globalState.rewardPicked = new Set();
+      renderRewards();
+      mDom.overlay.style.display = 'flex';
+    }
+
+    mDom.takeCards.addEventListener('click', () => {
+      const selected = Array.from(globalState.rewardPicked).map((idx) => globalState.rewardChoices[idx]);
+      globalState.deck.push(...selected.map((c) => ({ name: `${c.tier}·${c.name}`, value: c.value, color: c.color })));
+      if (globalState.levelIndex < matchLevels.length - 1) {
+        globalState.levelIndex += 1;
+      } else {
+        // 通关后循环且清理卡组
+        globalState.levelIndex = 0;
+        globalState.deck = [];
+      }
+      resetLevel();
+      renderDeckList();
+      mRenderGrid();
+      mRenderFeed();
+      mRenderStats(false);
+      renderShopStats(false);
+      updateTopSummary(false);
+      globalState.overlayLocked = false;
+      mDom.combo.textContent = '准备开花';
+      mDom.overlay.style.display = 'none';
+    });
+
+    // 被动收入（共享余额）
+    setInterval(() => {
+      const level = currentLevel();
+      const per2s = passivePer2s(level.base);
+      if (globalState.balance > 0 && per2s > 0) {
+        globalState.balance += per2s;
+        syncAll(false);
+        const tick = shopDom.tick;
+        tick.textContent = `+${per2s.toFixed(2)}`;
+        tick.classList.add('show');
+        setTimeout(() => tick.classList.remove('show'), 800);
+      }
+    }, 2000);
+
+    // Tabs
+    const tabs = document.querySelectorAll('.tab');
+    const panels = {
+      shop: document.getElementById('tab-shop'),
+      match: document.getElementById('tab-match')
+    };
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.tab;
+        activeTab = target;
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle('active', key === target);
+        });
+        updateTopSummary(false);
+      });
+    });
+
+    // 初始渲染
+    renderShopItems();
+    renderShopStats(false);
+    renderDeckList();
+    mRenderGrid();
+    mRenderFeed();
+    mRenderStats();
+    updateTopSummary();
+  </script>
+</body>
+</html>
